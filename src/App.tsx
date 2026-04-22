@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { CalendarView } from '@/components/calendar/CalendarView';
 import { EventDialog } from '@/components/calendar/EventDialog';
+import { CategoryFilter } from '@/components/calendar/CategoryFilter';
 import { useKV } from '@github/spark/hooks';
-import { CalendarEvent } from '@/types/event';
+import { CalendarEvent, EventCategory } from '@/types/event';
 import { Calendar, Plus } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 
@@ -11,6 +12,7 @@ function App() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<EventCategory[]>([]);
 
   const handleAddEvent = (date: Date) => {
     setSelectedDate(date);
@@ -48,6 +50,44 @@ function App() {
     setSelectedDate(null);
   };
 
+  const handleToggleCategory = (category: EventCategory) => {
+    setSelectedCategories((current) =>
+      current.includes(category)
+        ? current.filter((c) => c !== category)
+        : [...current, category]
+    );
+  };
+
+  const handleClearFilters = () => {
+    setSelectedCategories([]);
+  };
+
+  const filteredEvents = useMemo(() => {
+    if (selectedCategories.length === 0) {
+      return events || [];
+    }
+    return (events || []).filter((event) =>
+      selectedCategories.includes(event.category)
+    );
+  }, [events, selectedCategories]);
+
+  const eventCounts = useMemo(() => {
+    const counts: Record<EventCategory, number> = {
+      work: 0,
+      school: 0,
+      sports: 0,
+      appointment: 0,
+      celebration: 0,
+      other: 0,
+    };
+
+    (events || []).forEach((event) => {
+      counts[event.category] = (counts[event.category] || 0) + 1;
+    });
+
+    return counts;
+  }, [events]);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 md:py-8 max-w-7xl">
@@ -70,8 +110,17 @@ function App() {
           </Button>
         </div>
 
+        <div className="mb-6">
+          <CategoryFilter
+            selectedCategories={selectedCategories}
+            onToggleCategory={handleToggleCategory}
+            onClearFilters={handleClearFilters}
+            eventCounts={eventCounts}
+          />
+        </div>
+
         <CalendarView
-          events={events || []}
+          events={filteredEvents}
           onDateClick={handleAddEvent}
           onEventClick={handleEditEvent}
         />
