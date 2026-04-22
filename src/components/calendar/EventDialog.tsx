@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CalendarEvent, EVENT_CATEGORIES, EventCategory } from '@/types/event';
+import { CalendarEvent, EVENT_CATEGORIES, EventCategory, RecurrenceType } from '@/types/event';
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FloppyDisk, Trash, Clock, Tag } from '@phosphor-icons/react';
+import { FloppyDisk, Trash, Clock, Tag, ArrowsClockwise } from '@phosphor-icons/react';
+import { getDefaultRecurrenceEndDate } from '@/lib/recurring-events';
 
 interface EventDialogProps {
   open: boolean;
@@ -43,6 +44,8 @@ export function EventDialog({
   const [time, setTime] = useState('');
   const [category, setCategory] = useState<EventCategory>('other');
   const [description, setDescription] = useState('');
+  const [recurrence, setRecurrence] = useState<RecurrenceType>('none');
+  const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
 
   useEffect(() => {
     if (event) {
@@ -51,6 +54,8 @@ export function EventDialog({
       setTime(event.time);
       setCategory(event.category);
       setDescription(event.description || '');
+      setRecurrence(event.recurrence || 'none');
+      setRecurrenceEndDate(event.recurrenceEndDate || '');
     } else if (selectedDate) {
       const year = selectedDate.getFullYear();
       const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
@@ -60,6 +65,8 @@ export function EventDialog({
       setTime('09:00');
       setCategory('other');
       setDescription('');
+      setRecurrence('none');
+      setRecurrenceEndDate('');
     }
   }, [event, selectedDate, open]);
 
@@ -70,6 +77,10 @@ export function EventDialog({
       return;
     }
 
+    const finalRecurrenceEndDate = recurrence !== 'none' 
+      ? (recurrenceEndDate || getDefaultRecurrenceEndDate(date, recurrence))
+      : undefined;
+
     const eventData: CalendarEvent = {
       id: event?.id || `event-${Date.now()}`,
       title: title.trim(),
@@ -77,6 +88,8 @@ export function EventDialog({
       time,
       category,
       description: description.trim(),
+      recurrence,
+      recurrenceEndDate: finalRecurrenceEndDate,
     };
 
     onSave(eventData);
@@ -96,6 +109,17 @@ export function EventDialog({
     setTime('09:00');
     setCategory('other');
     setDescription('');
+    setRecurrence('none');
+    setRecurrenceEndDate('');
+  };
+
+  const handleRecurrenceChange = (value: RecurrenceType) => {
+    setRecurrence(value);
+    if (value !== 'none' && date) {
+      setRecurrenceEndDate(getDefaultRecurrenceEndDate(date, value));
+    } else {
+      setRecurrenceEndDate('');
+    }
   };
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -203,6 +227,43 @@ export function EventDialog({
               className="text-base resize-none"
             />
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="recurrence" className="text-sm font-semibold flex items-center gap-1.5">
+              <ArrowsClockwise size={16} weight="bold" />
+              Repeat
+            </Label>
+            <Select value={recurrence} onValueChange={handleRecurrenceChange}>
+              <SelectTrigger id="recurrence" className="text-base">
+                <SelectValue placeholder="Select recurrence" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Does not repeat</SelectItem>
+                <SelectItem value="weekly">Weekly</SelectItem>
+                <SelectItem value="monthly">Monthly</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {recurrence !== 'none' && (
+            <div className="space-y-2">
+              <Label htmlFor="recurrence-end" className="text-sm font-semibold">
+                Repeat Until
+              </Label>
+              <Input
+                id="recurrence-end"
+                type="date"
+                value={recurrenceEndDate}
+                onChange={(e) => setRecurrenceEndDate(e.target.value)}
+                min={date}
+                required
+                className="text-base"
+              />
+              <p className="text-xs text-muted-foreground">
+                The event will repeat {recurrence === 'weekly' ? 'every week' : 'every month'} until this date
+              </p>
+            </div>
+          )}
 
           <DialogFooter className="gap-2 sm:gap-0">
             {event && (

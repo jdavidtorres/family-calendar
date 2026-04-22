@@ -20,11 +20,11 @@ This is a focused calendar tool with event creation, viewing, and management fea
 - **Success criteria**: All events display on correct dates, month navigation works smoothly, today's date is highlighted
 
 ### Event Creation
-- **Functionality**: Create new events with title, date, time, and optional color category
-- **Purpose**: Allows family members to add activities, appointments, and important dates
+- **Functionality**: Create new events with title, date, time, optional color category, and recurrence settings (none, weekly, monthly)
+- **Purpose**: Allows family members to add activities, appointments, and important dates including recurring events like weekly classes or monthly meetings
 - **Trigger**: Click on a date or "Add Event" button
-- **Progression**: User clicks add event → dialog opens with form → enters event details → saves → event appears on calendar
-- **Success criteria**: Events persist across sessions, form validates required fields, events appear immediately after creation
+- **Progression**: User clicks add event → dialog opens with form → enters event details → optionally sets recurrence pattern and end date → saves → event(s) appear on calendar
+- **Success criteria**: Events persist across sessions, form validates required fields, events appear immediately after creation, recurring events generate all instances correctly
 
 ### Event Display & Details
 - **Functionality**: View event details and edit or delete existing events
@@ -40,6 +40,13 @@ This is a focused calendar tool with event creation, viewing, and management fea
 - **Progression**: User creates event → selects category from preset options → event displays with category color
 - **Success criteria**: Colors are distinct and accessible, categories are intuitive
 
+### Recurring Events
+- **Functionality**: Create events that repeat weekly or monthly until a specified end date
+- **Purpose**: Simplifies scheduling of regular activities like weekly team practice or monthly book club meetings
+- **Trigger**: Select recurrence option when creating/editing event
+- **Progression**: User creates event → selects "Weekly" or "Monthly" recurrence → sets end date → saves → all event instances appear on calendar
+- **Success criteria**: All recurring instances display correctly on calendar, deleting one instance removes entire series, end date defaults to reasonable period (3 months for weekly, 6 months for monthly)
+
 ## Edge Case Handling
 
 - **Empty Calendar State**: Display friendly message encouraging users to add their first family event
@@ -47,6 +54,8 @@ This is a focused calendar tool with event creation, viewing, and management fea
 - **Past Events**: Keep past events visible but with reduced opacity to maintain context while emphasizing upcoming schedule
 - **Long Event Titles**: Truncate with ellipsis in calendar view, show full title in details dialog
 - **Invalid Dates**: Prevent selection of invalid date/time combinations through form validation
+- **Recurring Event End Date**: Automatically suggest reasonable end dates (3 months for weekly, 6 months for monthly), allow user customization
+- **Recurring Event Deletion**: Deleting a recurring event removes the entire series, not just one instance
 
 ## Design Direction
 

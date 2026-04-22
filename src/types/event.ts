@@ -1,3 +1,5 @@
+export type RecurrenceType = 'none' | 'weekly' | 'monthly';
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -5,6 +7,9 @@ export interface CalendarEvent {
   time: string;
   category: EventCategory;
   description?: string;
+  recurrence?: RecurrenceType;
+  recurrenceEndDate?: string;
+  parentEventId?: string;
 }
 
 export type EventCategory = 'work' | 'school' | 'sports' | 'appointment' | 'celebration' | 'other';

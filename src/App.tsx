@@ -4,6 +4,7 @@ import { EventDialog } from '@/components/calendar/EventDialog';
 import { CategoryFilter } from '@/components/calendar/CategoryFilter';
 import { useKV } from '@github/spark/hooks';
 import { CalendarEvent, EventCategory } from '@/types/event';
+import { flattenRecurringEvents } from '@/lib/recurring-events';
 import { Calendar, Plus } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 
@@ -39,7 +40,21 @@ function App() {
   };
 
   const handleDeleteEvent = (eventId: string) => {
-    setEvents((currentEvents) => (currentEvents || []).filter((e) => e.id !== eventId));
+    setEvents((currentEvents) => {
+      const eventToDelete = (currentEvents || []).find(e => e.id === eventId);
+      
+      if (eventToDelete?.parentEventId) {
+        return (currentEvents || []).filter(e => 
+          e.id !== eventToDelete.parentEventId && 
+          e.parentEventId !== eventToDelete.parentEventId
+        );
+      }
+      
+      return (currentEvents || []).filter(e => 
+        e.id !== eventId && 
+        e.parentEventId !== eventId
+      );
+    });
     setIsDialogOpen(false);
     setEditingEvent(null);
   };
@@ -62,14 +77,18 @@ function App() {
     setSelectedCategories([]);
   };
 
+  const flattenedEvents = useMemo(() => {
+    return flattenRecurringEvents(events || []);
+  }, [events]);
+
   const filteredEvents = useMemo(() => {
     if (selectedCategories.length === 0) {
-      return events || [];
+      return flattenedEvents;
     }
-    return (events || []).filter((event) =>
+    return flattenedEvents.filter((event) =>
       selectedCategories.includes(event.category)
     );
-  }, [events, selectedCategories]);
+  }, [flattenedEvents, selectedCategories]);
 
   const eventCounts = useMemo(() => {
     const counts: Record<EventCategory, number> = {
@@ -81,12 +100,12 @@ function App() {
       other: 0,
     };
 
-    (events || []).forEach((event) => {
+    flattenedEvents.forEach((event) => {
       counts[event.category] = (counts[event.category] || 0) + 1;
     });
 
     return counts;
-  }, [events]);
+  }, [flattenedEvents]);
 
   return (
     <div className="min-h-screen bg-background">
