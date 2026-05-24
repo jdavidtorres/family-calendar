@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarEvent } from '@/types/event';
 import { EVENT_CATEGORIES } from '@/types/event';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight, ArrowsClockwise } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -122,6 +122,7 @@ export function CalendarView({ events, onDateClick, onEventClick }: CalendarView
                   const category = EVENT_CATEGORIES.find(
                     (cat) => cat.value === event.category
                   );
+                  const isRecurring = event.recurrence && event.recurrence !== 'none';
                   return (
                     <motion.div
                       key={event.id}
@@ -135,7 +136,16 @@ export function CalendarView({ events, onDateClick, onEventClick }: CalendarView
                         borderLeftColor: category?.color || 'var(--primary)',
                       }}
                     >
-                      <div className="font-medium truncate">{event.title}</div>
+                      <div className="flex items-center gap-1">
+                        <div className="font-medium truncate flex-1">{event.title}</div>
+                        {isRecurring && (
+                          <ArrowsClockwise 
+                            size={12} 
+                            weight="bold" 
+                            className="text-muted-foreground flex-shrink-0"
+                          />
+                        )}
+                      </div>
                       <div className="text-muted-foreground text-[10px]">
                         {event.time}
                       </div>
